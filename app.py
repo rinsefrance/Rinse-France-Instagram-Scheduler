@@ -86,6 +86,10 @@ def process_video(input_filename, output_filename, crop):
             vcodec='libx264',
             preset='ultrafast',
             threads=1,
+            crf=26,
+            maxrate='6M',
+            bufsize='12M',
+            pix_fmt='yuv420p',
             acodec='aac', 
             audio_bitrate='192k', 
             ar='44100', 
@@ -357,7 +361,11 @@ if st.session_state.is_processing:
             if dl_status == "Success":
                 process_status = process_video(temp_dl, final_vid, st.session_state.should_crop)
                 if process_status == "Success":
-                    upload_result = cloudinary.uploader.upload(final_vid, resource_type="video")
+                    upload_result = cloudinary.uploader.upload_large(
+                        final_vid,
+                        resource_type="video",
+                        chunk_size=6000000
+                    )
                     st.session_state.cloudinary_urls.append(upload_result.get("secure_url"))
                     
                     if os.path.exists(temp_dl): os.remove(temp_dl)
