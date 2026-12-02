@@ -98,6 +98,8 @@ def process_video(input_filename, output_filename, crop):
         )
         ffmpeg.run(output, overwrite_output=True, quiet=True)
         return "Success"
+    except ffmpeg.Error as e:
+        return f"FFmpeg Error: {e.stderr.decode('utf-8', errors='ignore')[-600:]}"
     except Exception as e:
         return f"Error: {e}"
 
@@ -358,9 +360,15 @@ if st.session_state.is_processing:
         
         with st.spinner(f"Encodage de la vidéo {current + 1} en cours..."):
             dl_status = download_drive_video(file_id, temp_dl)
-            if dl_status == "Success":
+            if dl_status != "Success":
+                st.error(f"Erreur téléchargement vidéo {current + 1}: {dl_status}")
+                st.stop()
+            else:
                 process_status = process_video(temp_dl, final_vid, st.session_state.should_crop)
-                if process_status == "Success":
+                if process_status != "Success":
+                    st.error(f"Erreur encodage vidéo {current + 1}: {process_status}")
+                    st.stop()
+                else:
                     upload_result = cloudinary.uploader.upload_large(
                         final_vid,
                         resource_type="video",
