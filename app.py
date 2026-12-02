@@ -96,7 +96,22 @@ def process_video(input_filename, output_filename, crop):
             ac=2,
             t='59.5'
         )
-        ffmpeg.run(output, overwrite_output=True, quiet=True)
+        try:
+            ffmpeg.run(output, overwrite_output=True, quiet=True)
+        except ffmpeg.Error:
+            output_no_audio = ffmpeg.output(
+                video,
+                output_filename,
+                vcodec="libx264",
+                preset="ultrafast",
+                threads=1,
+                crf=26,
+                maxrate="6M",
+                bufsize="12M",
+                pix_fmt="yuv420p",
+                t="59.5"
+            )
+            ffmpeg.run(output_no_audio, overwrite_output=True, quiet=True)
         return "Success"
     except ffmpeg.Error as e:
         return f"FFmpeg Error: {e.stderr.decode('utf-8', errors='ignore')[-600:]}"
