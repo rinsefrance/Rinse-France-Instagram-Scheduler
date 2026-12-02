@@ -75,43 +75,35 @@ def process_video(input_filename, output_filename, crop):
         input_stream = ffmpeg.input(input_filename)
         video = input_stream.video
         audio = input_stream.audio
-        
+
         if crop:
-            video = ffmpeg.filter(video, 'crop', 'ih*4/5', 'ih')
-            
-        output = ffmpeg.output(
-            video, 
-            audio, 
-            output_filename, 
-            vcodec='libx264',
-            preset='ultrafast',
+            video = ffmpeg.filter(video, "crop", "ih*4/5", "ih")
+
+        video = ffmpeg.filter(video, "scale", "trunc(iw/2)*2", "trunc(ih/2)*2")
+
+        common_args = dict(
+            vcodec="libx264",
+            preset="ultrafast",
             threads=1,
             crf=26,
-            maxrate='6M',
-            bufsize='12M',
-            pix_fmt='yuv420p',
-            acodec='aac', 
-            audio_bitrate='192k', 
-            ar='44100', 
-            ac=2,
-            t='59.5'
+            maxrate="6M",
+            bufsize="12M",
+            pix_fmt="yuv420p",
+            r=30,
+            t="59.5"
         )
+
         try:
+            output = ffmpeg.output(
+                video, audio, output_filename,
+                acodec="aac", audio_bitrate="192k", ar="44100", ac=2,
+                **common_args
+            )
             ffmpeg.run(output, overwrite_output=True, quiet=True)
         except ffmpeg.Error:
-            output_no_audio = ffmpeg.output(
-                video,
-                output_filename,
-                vcodec="libx264",
-                preset="ultrafast",
-                threads=1,
-                crf=26,
-                maxrate="6M",
-                bufsize="12M",
-                pix_fmt="yuv420p",
-                t="59.5"
-            )
+            output_no_audio = ffmpeg.output(video, output_filename, **common_args)
             ffmpeg.run(output_no_audio, overwrite_output=True, quiet=True)
+
         return "Success"
     except ffmpeg.Error as e:
         return f"FFmpeg Error: {e.stderr.decode('utf-8', errors='ignore')[-600:]}"
