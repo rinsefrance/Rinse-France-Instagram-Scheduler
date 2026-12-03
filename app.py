@@ -187,18 +187,8 @@ Réponds au format JSON strict :
   "opt3": "Variation 3 (Formaté aéré / Tracklist)"
 }}
 """
-    # Détection dynamique des modèles valides sur la clé API
-    models_to_try = []
-    try:
-        for m in genai.list_models():
-            if 'generateContent' in m.supported_generation_methods:
-                models_to_try.append(m.name)
-    except Exception:
-        pass
-
-    # S'il ne trouve rien dynamiquement, on utilise les identifiants standards
-    if not models_to_try:
-        models_to_try = ['gemini-2.5-flash', 'gemini-1.5-flash', 'gemini-1.5-pro']
+    # Modèles rapides prioritaires avec fallback automatique
+    models_to_try = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-flash-latest']
 
     last_error = ""
     for model_name in models_to_try:
@@ -437,8 +427,7 @@ if not st.session_state.is_processing and st.session_state.get('cloudinary_urls'
     st.write("---")
     
     st.write("### ✂️ Caption Finale (Modifiable avant publication)")
-    edited_caption = st.text_area("C'est ce texte qui sera publié ou programmé", value=st.session_state.final_caption, height=250)
-    st.session_state.final_caption = edited_caption
+    st.text_area("C'est ce texte qui sera publié ou programmé", key="final_caption", height=250)
 
     st.markdown("---")
     st.subheader("4. Action Finale")
